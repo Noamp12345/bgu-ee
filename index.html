@@ -381,9 +381,11 @@ function draw2(){calcNow();save();
   r+=`<p><b>${T[k].name}</b><br>ליבה: ${t.core.map(chk).join(', ')}${t.must.length?'<br>חובה: '+t.must.map(chk).join(', '):''}<br>לפחות ${t.min} מתוך: ${t.list.filter(c=>pc.has(c)).map(chk).join(', ')||'-'} (<bdi dir="ltr">${t.list.filter(c=>pc.has(c)).length}/${t.min}</bdi>)<br>מעבדה (אחת מבין שני המסלולים): ${t.lab.filter(c=>pc.has(c)).map(chk).join(', ')||'-'}</p>`}
  r+='<p>✓ הושלם · ◷ מתוכנן · ✗ חסר. הדרישות לפי שנתון תשפ״ז. השנתון המחייב אתכם הוא של שנת ההתחלה שלכם; בדקו מולו.</p>';$('#reqs').innerHTML=r;
  /* target */
- let rem=planned.filter(e=>!ok.includes(e)).reduce((a,e)=>a+info(e.code).cr,0);const base=gradeAvg(e=>e.st!='plan');let bs=base.s,bw=base.w;
- for(const e of rec){if(e.st=='plan'||!P.c.some(x=>x.code==e.code&&x.st=='plan'&&x.sem>e.sem))continue;const cr=info(e.code).cr;if(base.codes.includes(e.code)){bs-=e.grade*cr;bw-=cr}if(passed(e))rem+=cr}
- if(rem){const need=(P.target*(bw+rem)-bs)/rem;$('#tres').innerHTML=need>100?`<span class="warn">לא ניתן: נדרש ${need.toFixed(1)}</span>`:`צריך ממוצע <b>${need.toFixed(1)}</b> ב־${rem} הנק״ז שנותרו בתכנון`}else $('#tres').textContent='אין קורסים מתוכננים';
+ /* only final grades count as given; everything not yet completed for the degree is what is left.
+    A failed course is taken out of the given part: the retake replaces its grade. */
+ const base=gradeAvg(e=>e.st!='plan'),rem=Math.max(0,162-earned-reserve());let bs=base.s,bw=base.w,failedN=0;
+ for(const e of rec)if(e.st!='plan'&&!passed(e)&&base.codes.includes(e.code)){const cr=info(e.code).cr;bs-=e.grade*cr;bw-=cr;failedN++}
+ if(rem){const need=(P.target*(bw+rem)-bs)/rem;$('#tres').innerHTML=(need>100?`<span class="warn">לא ניתן: נדרש ${need.toFixed(1)}</span>`:`צריך ממוצע <b>${need.toFixed(1)}</b>`)+` ב־${rem} הנק״ז שנותרו לתואר, לפי ${bw} נק״ז עם ציון סופי`+(failedN?' (קורס שנכשלת בו נספר בין הנותרים)':'')}else $('#tres').textContent='השלמת את כל הנק״ז לתואר';
  $('#adds').innerHTML=opt(Array.from({length:P.n},(_,k)=>[k,SEMN(k)]),$('#adds').value||NOW+1);
  $('#cat').innerHTML=[...new Set([...Object.keys(S),...Object.keys(P.custom).filter(c=>!c.startsWith('GEN'))])].map(c=>`<option value="${name(c)} | ${fmt(c)}">`).join('')+'<option value="קורס כללי">';
  if($('#offbox').open)offerList();$('#customs').innerHTML=Object.keys(P.custom).filter(c=>!c.startsWith('GEN')).map(c=>`<span class="tag">${name(c)} ${fmt(c)} <button data-rmc="${c}">✕</button></span>`).join('');
