@@ -1,69 +1,44 @@
+# BGU EE – Degree Planner
+
+**[▶ Open the live app](https://noamp12345.github.io/bgu-ee/)** · [General edition (any programme)](https://noamp12345.github.io/degree-planner/)
+
+A web app that helps Electrical and Computer Engineering students at Ben-Gurion University plan their degree: what blocks what, which courses to take each semester, and a weekly timetable without clashes.
+
+![Semester board with the prerequisite path of a course, demo data](screenshot.png)
+
+## Features
+
+- **Prerequisite map** – the full chain that leads to each course, with missing or badly ordered requirements highlighted.
+- **Semester planner** – drag and drop between semesters, a sandbox for comparing two drafts, and suggestions for what to take next.
+- **Grades and credits** – current and expected weighted average, target average, pass/fail courses, import of a grade sheet from text, PDF or screenshot.
+- **Timetable builder** – suggests a weekly schedule from the planned courses, with as few clashes as possible. One click approves it; a double click on a course shows its other time slots. The fall and spring 2027 schedules of one department are built in, others can be uploaded.
+- **Works everywhere** – Hebrew right-to-left interface, desktop and phone, installable as an app (PWA), dark mode.
+
+## Under the hood
+
+- Plain **JavaScript, HTML and CSS**: no framework and no backend, hosted on GitHub Pages.
+- **Client-side document processing**: PDF text is read with pdf.js and parsed by its position on the page; images go through OCR in the browser.
+- **Timetable search**: backtracking over lecture and exercise groups, ranking results by clashes, gaps, free days and early mornings.
+- **Sync without a server**: Google sign-in, with each user's data kept in a hidden app folder of their own Google Drive.
+- **Privacy first**: grades stay in the browser or in the user's own Drive. An optional copy-and-paste step with an AI assistant sends only what the user chooses to share.
+
+> A planning aid, not an official document. Verify every academic decision with the department. Built for the 2026/27 (תשפ״ז) yearbook.
+
+---
+
 <div dir="rtl">
 
-# BGU EE – מתכנן תואר
+## בעברית
 
-### 🔗 [לפתיחת האתר](https://noamp12345.github.io/bgu-ee/)
+כלי חינמי לסטודנטים להנדסת חשמל ומחשבים בבן-גוריון, לפי **שנתון תשפ״ז בלבד**.
 
-המתכנן הכללי (חוג או שנתון אחר): https://noamp12345.github.io/degree-planner/
-
-**⚠️ מעודכן לשנתון תשפ״ז בלבד.** סטודנטים משנתון אחר צריכים להשתמש בשנתון שלהם.
-
-כלי חינמי לסטודנטים להנדסת חשמל ומחשבים באוניברסיטת בן-גוריון: איזה קורס חוסם איזה, תכנון סמסטרים לפי מסלולים, וחישוב ממוצע ונק״ז. לסטודנטים מחוגים או משנתונים אחרים יש גרסה כללית.
-
-> **כלי עזר לתכנון בלבד, אינו מסמך רשמי. יש לאמת כל החלטה אקדמית מול המחלקה ותוכנית הלימודים הרשמית.**
-
-## למי זה
-
-סטודנטים להנדסת חשמל ומחשבים, לפי שנתון תשפ״ז (הקורסים כבר בפנים). לחוג או שנתון אחר יש [מתכנן כללי](https://noamp12345.github.io/degree-planner/).
-
-## מה אפשר לעשות
-
-- **תכנון סמסטרים:** כל סמסטר עם מספר, שנה עברית ולועזית וסכום נק״ז. אפשר להוסיף ולהסיר סמסטרים, ולהעביר קורס בגרירה (בטלפון: לחיצה ארוכה)
-- **הצעת תוכנית:** ההצעה נפתחת בסימולציית התכנון. שום דבר לא נשמר בלי אישור
-- **מה חוסם מה:** מפת קדמים, ומה חסום לכם כרגע
-- **ממוצע ונק״ז:** ממוצע נוכחי וצפוי וממוצע יעד. קורס כפול או חזרה על קורס נספרים פעם אחת
-- **ייבוא גיליון ציונים** מטקסט, PDF או צילום מסך
-- **סנכרון בין מחשב לטלפון:** "התחברות עם Google" למעלה משמאל. לכל משתמש נתונים משלו
-- מצב כהה ומצב סימולציה
-
-## איך משתמשים
-
-1. פותחים את האתר. ההתחברות לא חובה.
+1. פותחים את [האתר](https://noamp12345.github.io/bgu-ee/). התחברות עם Google לא חובה.
 2. בוחרים שנת התחלה ושני מסלולים.
-3. מייבאים גיליון ציונים או מוסיפים קורסים ידנית, ובודקים את הרשימה.
-4. בטלפון אנדרואיד: ב-Chrome, תפריט ⋮ ← "הוספה למסך הבית".
+3. מייבאים גיליון ציונים או מוסיפים קורסים ידנית.
+4. בלשונית "מערכת שעות" מקבלים הצעה לפי התכנון ומאשרים אותה.
 
-## Claude – לא חובה
-
-הכל עובד בלי Claude. מי שרוצה קריאה מדויקת יותר של גיליון יכול להעתיק הוראה מהאתר, להדביק אותה ב-Claude יחד עם הקובץ, ולהדביק את התשובה בחזרה באתר.
-
-## פרטיות
-
-- אין שרת. הנתונים נשמרים בדפדפן שלכם, ואם התחברתם גם בתיקייה נסתרת של האתר ב-Google Drive שלכם. מפעיל האתר לא רואה אותם.
-- Google מנתקת את החיבור אחרי כשעה. השינויים נשמרים במכשיר, ולחיצה על "חידוש" מסנכרנת אותם.
-- "התנתק" מסיר את הנתונים מהמכשיר, והם נטענים שוב בהתחברות הבאה.
-- קריאת PDF וזיהוי טקסט נעשים בדפדפן. ספריות הזיהוי יורדות מ-jsDelivr.
-- אם משתמשים באפשרות של Claude, הקובץ שצירפתם נשלח ל-Claude.
-- [מדיניות הפרטיות](https://noamp12345.github.io/degree-planner/privacy.html) · יצירת קשר: bgu.degree.planner.help@gmail.com
-
-## מגבלות
-
-- זיהוי טקסט מתמונה טועה לפעמים. תמיד בדקו את הציונים.
+**פרטיות:** אין שרת. הנתונים נשמרים בדפדפן שלכם, ואם התחברתם גם ב-Google Drive שלכם. [מדיניות הפרטיות](https://noamp12345.github.io/degree-planner/privacy.html) · יצירת קשר: bgu.degree.planner.help@gmail.com
 
 © NP
 
 </div>
-
-## מה חדש
-- לשוניות: סמסטרים, סימולציית תכנון, דרישות, מפה והגדרות.
-- **סימולציית תכנון:** עורכים טיוטה בגרירה, רואים מה עוד חסר ואם כל סמסטר תקין, ורק "אישור תכנון" מעדכן את התוכנית.
-- בסימולציה: שמירת טיוטה והשוואה בין שתי טיוטות.
-- מערכת שעות (לסטודנטים בבן גוריון): מעלים את דוח מערכת השעות כ-PDF, בוחרים קבוצות ומקבלים הצעות בלי התנגשויות.
-- תכנון לפי עומס: ממוצע המחלקה ומספר הקורסים הקשים בכל סמסטר.
-- צ׳ק-ליסט התחלה עם אפשרות לדלג על כל שלב.
-- תפריט ⋮ לכל קורס ולכל סמסטר, וסמסטר קיץ.
-- אזהרה כשקורס לא נפתח בסמסטר, עם אפשרות לסמן שהוא כן נפתח.
-- חלון פרטים לכל קורס, כולל מה צריך לעבור לפניו.
-- אנגלית: שני קורסים באנגלית, מתקדמים ב׳ נספר כאחד מהם, ויש אפשרות לסמן פטור (בן-גוריון).
-- כרטיסי דרישות ומסלולים, וכרטיס נק״ז וממוצע שנשאר על המסך.
-- הצעת התוכנית שואלת כמה שאלות, ומתחשבת בממוצעי הקורסים במחלקה.
