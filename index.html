@@ -153,11 +153,11 @@ addEventListener('resize',()=>{draw();paint()});render();
 <div class="frm"><label>או צילומי מסך / PDF <input type="file" id="g_img" accept="image/*,application/pdf" multiple></label><button id="g_read"><b>קרא את הגיליון</b></button></div>
 <div id="g_msg"></div><div id="g_prev"></div>
 <div class="frm"><label>שנת תחילת הלימודים <select id="g_year"></select></label></div></details>
-<div class="box"><b>הצעת תוכנית לפי מסלולים</b>
+<details open id="sugbox"><summary>הצעת תוכנית לפי מסלולים</summary>
 <div class="frm"><label>מסלול א׳ <select id="p1"></select></label><label>מסלול ב׳ <select id="p2"></select></label>
 <label>מקסימום נק״ז לסמסטר <input type="number" id="pmax" min="12" max="32"></label><label>להתחיל מ־<select id="pfrom"></select></label><label>מעבדה <select id="plab"><option value="">הכי מוקדמת שאפשר</option><option value="36114693">ארכיטקטורת מעבדים (מחשבים)</option><option value="36113043">מעגלים מתקדמת (VLSI)</option></select></label></div>
 <div class="frm"><label>נק״ז מילואים לקורסים כלליים <input type="number" id="rg" min="0" max="6" step="0.5"></label><label>נק״ז מילואים לקורסי בחירה <input type="number" id="re" min="0" max="10" step="0.5"></label><span id="rmsg"></span></div>
-<div class="frm"><button id="sug"><b>הצע לי תוכנית</b></button><button id="undo" hidden>בטל את ההצעה</button></div><div id="smsg"></div></div>
+<div class="frm"><button id="sug"><b>הצע לי תוכנית</b></button><button id="undo" hidden>בטל את ההצעה</button></div><div id="smsg"></div></details>
 <details open><summary>מה חסום לי</summary><div id="blocked"></div></details>
 <details><summary>דרישות התואר</summary><div id="reqs"></div></details>
 <details><summary>ממוצע יעד</summary><div class="frm"><label>הממוצע שאני רוצה בסיום <input type="number" id="target" min="56" max="100" step="0.5"></label><span id="tres"></span></div></details>
@@ -450,6 +450,7 @@ syncForm();draw2();
 $('#mapView').hidden=true;
 /* ---- import a grade sheet: read it, keep the latest sitting of each course, let the student check, then enter ---- */
 function setStart(y){const shift=(P.start-y)*2;if(!shift)return;P.c.forEach(e=>e.sem=Math.max(0,e.sem+shift));const o={};for(const k in P.offer)o[Math.max(0,+k+shift)]=P.offer[k];P.offer=o;P.start=y;P.n=Math.max(10,1+Math.max(0,...P.c.map(e=>e.sem)));calcNow();P.from=NOW+1}
+const sameCourse=(c,known)=>!known[c]&&c.startsWith('201')&&known['212'+c.slice(3)]?'212'+c.slice(3):c;
 const moedRank=m=>{const t=String(m||'');return /מיוחד|special/i.test(t)?4:/ג|C/.test(t)?3:/ב|B/.test(t)?2:/א|A/.test(t)?1:0};
 const dateKey=d=>{const m=String(d||'').match(/(\d{1,2})[\/.\-](\d{1,2})[\/.\-](\d{2,4})/);if(m)return (m[3].length==2?'20'+m[3]:m[3])+m[2].padStart(2,'0')+m[1].padStart(2,'0');const i=String(d||'').match(/(\d{4})-(\d\d)-(\d\d)/);return i?i[1]+i[2]+i[3]:''};
 const later=(a,b)=>{const ka=dateKey(a.date),kb=dateKey(b.date);if(ka&&kb&&ka!==kb)return ka>kb;const r=moedRank(a.moed)-moedRank(b.moed);return r?r>0:a.pos>b.pos};
@@ -468,7 +469,7 @@ function parseRecord(text){const out=[];let year=null,sem=1;
   const rest=line.slice(c.index+c[0].length);
   const t=rest.match(/(====|[*#]?\s?(?<![\d.])\d{2,4})\s+(?:F\s+)?(\d{1,2}(?:\.\d{1,2})?|\.\d)(?![\d.])(?:\s+\d{1,2})?(?:\s+(?:Pass|Exempt|Fail\w*))?\s*$/);if(!t)continue;
   const g=t[1].replace(/[*#\s]/g,''),grade=g=='400'||g=='600'?'עבר':g=='===='||g=='9999'?'':g;
-  const name=rest.slice(0,t.index).split(/\s+(?=(?:Dr|Prof|Professor|Ms|Mr|Mrs)\b\.?|Lecture\b|Laboratory\b)/)[0].trim();
+  const name=rest.slice(0,t.index).split(/\s+(?=(?:Dr|Prof|Professor|Ms|Mr|Mrs)\b\.?|Lecture\b|Laboratory\b)/)[0].replace(/[\s\-]+$/,'').trim();
   out.push({code:c[1]+c[2]+c[3],name,credits:+t[2],year,semester:sem==1?'A':'B',moed:sem==3?'ג':undefined,grade})}
  /* rows without a semester (early exemptions) go to the first one */
  const first=Math.min(...out.filter(r=>r.year).map(r=>r.year));
@@ -509,11 +510,14 @@ async function readSheet(){let text=$('#g_text').value.trim();const files=[...$(
  imsg(`<span class="ok2">זוהו ${rows.length} קורסים.</span> בדקו ותקנו לפני ההזנה.${note}`);preview()}
 function preview(){const first=Math.min(...rows.map(r=>r.year));
  $('#g_prev').innerHTML=`<div class="frm"><label>שנת תחילת הלימודים <select id="g_start">${opt(YEARS.map(y=>[y,HEB[y]]),first)}</select></label></div><div class="olist" style="grid-template-columns:1fr">`+rows.map((r,i)=>`<div class="frm" data-r="${i}" style="border-bottom:1px solid var(--line)"><label><input type="checkbox" data-f="on" checked> <b>${S[r.code]?S[r.code].n:r.name||r.code}</b> <small dir="ltr">${r.code?fmt(r.code):''}</small></label><span><select data-f="when">${opt(YEARS.flatMap(y=>[[y+':0',HEB[y]+' א׳'],[y+':1',HEB[y]+' ב׳']]),r.year+':'+r.sem)}</select>${r.sittings>1?` · ${r.sittings} מועדים, נלקח האחרון`:''}</span><input data-f="grade" value="${r.grade}" placeholder="ציון / עבר / לא עבר" style="width:110px"><label><input type="checkbox" data-f="general" ${r.general?'checked':''}> כללי</label></div>`).join('')+'</div><div class="frm"><button id="g_add" class="on"><b>הזן את הקורסים</b></button></div>'}
+/* courses saved before the two numberings were recognised as the same */
+const merge201=()=>{let n=0;P.c.forEach(e=>{const c=sameCourse(e.code,S);if(c!==e.code){delete P.custom[e.code];e.code=c;n++}});return n};
+setTimeout(()=>{if(merge201())draw2()},0);
 function addRows(){document.querySelectorAll('#g_prev [data-r]').forEach(el=>{const w=el.querySelector('[data-f=when]').value.split(':');Object.assign(rows[+el.dataset.r],{year:+w[0],sem:+w[1]})});
  const y=Math.min(+$('#g_start').value,...rows.map(r=>r.year));back=JSON.stringify(P);
- if(!P.c.length)P.start=y;else setStart(Math.min(P.start,y));calcNow();let n=0;
+ merge201();if(!P.c.length)P.start=y;else setStart(Math.min(P.start,y));calcNow();let n=0;
  document.querySelectorAll('#g_prev [data-r]').forEach(el=>{const r=rows[+el.dataset.r],v=k=>el.querySelector(`[data-f=${k}]`);if(!v('on').checked)return;
-  const sem=(r.year-P.start)*2+r.sem;if(sem<0)return;const g=result(v('grade').value),gen=v('general').checked;let code=r.code;
+  const sem=(r.year-P.start)*2+r.sem;if(sem<0)return;const g=result(v('grade').value),gen=v('general').checked;let code=r.code&&sameCourse(r.code,S);
   if(!code){const have=Object.keys(P.custom).find(c=>c.startsWith('GEN')&&P.custom[c].n==r.name);if(have)code=have;else{let k=1;while(P.custom['GEN'+k]||P.c.some(e=>e.code=='GEN'+k))k++;code='GEN'+k}}
   if(code.startsWith('GEN'))setGen(code,r.name||'קורס כללי');
   else if(!S[code])P.custom[code]={n:r.name||fmt(code),cr:r.credits??(gen?2:3),gen};
@@ -583,20 +587,20 @@ window.__pl={get P(){return P},suggest,problems,buckets,gradeAvg,records,syncFor
 }
 /* computer: larger type and cards, centred, semesters scroll sideways as before */
 @media (pointer:fine) and (min-width:701px){
- body{font-size:17px;line-height:1.5}select,input,button{padding:8px 12px}
- .tabs,#plan,#mapView header{max-width:1400px;margin-inline:auto}.tabs{padding-top:14px}
- #plan{padding:0 24px 40px}.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
- .box{padding:14px 18px}.box b.big{font-size:36px;line-height:1.25}
- .simbar{font-size:16px}#sync,#simmsg{font-size:14px}#sync button{font-size:14px}
- summary{font-size:19px}details{padding:12px 18px;margin:12px 0}.frm{gap:14px;margin:12px 0}h2{font-size:22px}
- #sems{gap:14px}
- .sm{width:310px;min-width:310px;padding:12px}.sm h3{font-size:18px;margin-bottom:10px}
- .cc{font-size:15px;padding:10px 12px;margin-bottom:10px}.cc .top{font-size:17px}.cc .ctl{gap:8px;margin-top:8px}
- .cc select,.cc input[type=number],.cc button{font-size:15px;padding:5px 10px}.cc input[type=number]{width:90px}
- .olist{grid-template-columns:repeat(auto-fill,minmax(300px,1fr));max-height:460px}
- h1{font-size:26px}.col{width:220px;gap:10px}.col h3{font-size:16px}.n{padding:8px 10px}.n b{font-size:15.5px}.n small{font-size:13px}
- .leg span{font-size:14px;padding:4px 10px}table{max-width:1100px}
- #info{max-height:34vh!important;font-size:15px}#info ul{columns:2;column-gap:32px}
+ body{font-size:15px;line-height:1.45}select,input,button{padding:5px 10px}
+ .tabs,#plan,#mapView header{max-width:1200px;margin-inline:auto}.tabs{padding-top:12px}
+ #plan{padding:0 20px 32px}.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+ .box{padding:11px 14px}.box b.big{font-size:27px;line-height:1.25}
+ .simbar{font-size:15px}#sync,#simmsg{font-size:13px}#sync button{font-size:13px}
+ summary{font-size:16px}details{padding:9px 14px;margin:8px 0}.frm{gap:10px;margin:8px 0}h2{font-size:19px}
+ #sems{gap:10px}
+ .sm{width:264px;min-width:264px;padding:10px}.sm h3{font-size:16px;margin-bottom:8px}
+ .cc{font-size:13.5px;padding:8px 10px;margin-bottom:8px}.cc .top{font-size:15px}.cc .ctl{gap:6px;margin-top:6px}
+ .cc select,.cc input[type=number],.cc button{font-size:13.5px;padding:3px 8px}.cc input[type=number]{width:80px}
+ .olist{grid-template-columns:repeat(auto-fill,minmax(280px,1fr));max-height:420px}
+ h1{font-size:23px}.col{width:200px;gap:8px}.col h3{font-size:15px}.n{padding:7px 9px}.n b{font-size:14.5px}.n small{font-size:12px}
+ .leg span{font-size:13px;padding:3px 9px}table{max-width:1100px}
+ #info{max-height:34vh!important;font-size:14px}#info ul{columns:2;column-gap:28px}
 }
 /* phone held sideways: little height, so the fixed bar gets thinner */
 @media (pointer:coarse) and (max-height:500px){body{padding-bottom:52px}#mnav button{padding:2px 0 4px;min-height:40px}#mnav button i{display:inline;font-size:14px;margin-inline-end:4px}#info{bottom:44px!important}}
