@@ -161,9 +161,13 @@ addEventListener('resize',()=>{draw();paint()});render();
 <details open><summary>מה חסום לי</summary><div id="blocked"></div></details>
 <details><summary>דרישות התואר</summary><div id="reqs"></div></details>
 <details><summary>ממוצע יעד</summary><div class="frm"><label>הממוצע שאני רוצה בסיום <input type="number" id="target" min="56" max="100" step="0.5"></label><span id="tres"></span></div></details>
-<h2>הסמסטרים שלי</h2>
-<div class="frm"><input id="addq" list="cat" placeholder="שם או מספר קורס"><datalist id="cat"></datalist><label>לסמסטר <select id="adds"></select></label><button id="addb">הוסף קורס</button><button id="genb">+ קורס כללי</button><button id="adds2">הוסף סמסטר</button><span id="genrow" hidden><input id="genname" maxlength="60" placeholder="שם הקורס הכללי (2 נק״ז)"><button id="genadd">הוסף</button></span></div>
-<div id="sems"></div>
+<div class="semhead semui"><h2>הסמסטרים שלי</h2><div id="zbar" dir="ltr" title="גודל חלון הסמסטרים בלבד (גם Ctrl + גלגלת מעליו)"><button id="zout" aria-label="הקטן">−</button><button id="zval" aria-label="חזור ל-100%">100%</button><button id="zin" aria-label="הגדל">+</button><button id="zfull" aria-label="חלון מלא">⛶</button></div></div>
+<div class="frm semui"><input id="addq" list="cat" placeholder="שם או מספר קורס"><datalist id="cat"></datalist><label>לסמסטר <select id="adds"></select></label><button id="addb">הוסף קורס</button><button id="genb">+ קורס כללי</button><button id="adds2">הוסף סמסטר</button><span id="genrow" hidden><input id="genname" maxlength="60" placeholder="שם הקורס הכללי (2 נק״ז)"><button id="genadd">הוסף</button></span></div>
+<div id="sems" class="semui"></div>
+<style>.semhead{display:flex;justify-content:space-between;align-items:center;gap:8px}#zbar{display:flex;gap:4px}#plan #zbar button{font-size:13px;line-height:1;min-width:28px;min-height:0;padding:5px 8px}#plan #zbar #zval{min-width:48px}
+@media (max-width:700px),(pointer:coarse) and (max-height:500px){#zbar{display:none}#sems{zoom:1!important}}
+@media (pointer:fine) and (min-width:701px){#sems{height:calc(75vh / var(--z,1));overflow:auto;resize:vertical;border:1px solid var(--line);border-radius:12px;padding:8px}}
+body.semfull .tabs,body.semfull #plan>:not(.semui),body.semfull footer{display:none!important}body.semfull #plan{max-width:none;padding-bottom:8px}body.semfull #sems{height:calc((100vh - 150px) / var(--z,1))!important}</style>
 <details id="offbox"><summary>מה נפתח בכל סמסטר</summary>
 <p>בחרו סמסטר וסמנו מה נפתח בו. ההצעה והאזהרות יתחשבו בזה. מה שלא שיניתם נשאר לפי תוכנית תשפ״ז.</p>
 <div class="frm"><label>סמסטר <select id="o_sem"></select></label><input id="o_q" placeholder="סינון לפי שם או מספר"><label><input type="checkbox" id="o_all"> הצג את כל הקורסים</label></div>
@@ -444,6 +448,14 @@ document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{const p=b.data
 const darkQ=matchMedia('(prefers-color-scheme:dark)');let mode=null;try{mode=localStorage.getItem('bgu-mode')}catch(e){}
 const paintMode=()=>{if(mode)document.documentElement.dataset.mode=mode;$('#dark').checked=mode?mode=='dark':darkQ.matches};
 $('#dark').onchange=e=>{mode=e.target.checked?'dark':'light';try{localStorage.setItem('bgu-mode',mode)}catch(x){}paintMode()};darkQ.addEventListener('change',paintMode);paintMode();
+/* the semesters window has its own size, apart from the browser's zoom */
+let zoom=100;try{zoom=+localStorage.getItem('bgu-zoom')||100}catch(e){}
+const setZoom=z=>{zoom=Math.min(150,Math.max(50,z));$('#sems').style.zoom=zoom/100;$('#sems').style.setProperty('--z',zoom/100);$('#zval').textContent=zoom+'%';try{localStorage.setItem('bgu-zoom',zoom)}catch(e){}};
+$('#zout').onclick=()=>setZoom(zoom-10);$('#zin').onclick=()=>setZoom(zoom+10);$('#zval').onclick=()=>setZoom(100);
+$('#zfull').onclick=()=>{const on=document.body.classList.toggle('semfull');$('#zfull').textContent=on?'✕':'⛶';scrollTo(0,0)};
+addEventListener('keydown',e=>{if(e.key=='Escape'&&document.body.classList.contains('semfull'))$('#zfull').click()});
+$('#sems').addEventListener('wheel',e=>{if(!e.ctrlKey)return;e.preventDefault();setZoom(zoom+(e.deltaY<0?10:-10))},{passive:false});
+setZoom(zoom);
 $('#sim').onchange=e=>{const on=e.target.checked;
  if(on){save();sim=JSON.stringify(P)}else if(sim){P=JSON.parse(sim);sim=null}
  ed=null;back=null;$('#undo').hidden=true;$('#smsg').innerHTML='';$('#n_msg').innerHTML='';$('#plan').classList.toggle('sim',on);
