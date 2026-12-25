@@ -353,7 +353,7 @@ function draw2(){calcNow();save();
  const rec=records(),ok=rec.filter(passed),planned=rec.filter(e=>!failed(e)||P.c.some(x=>x.code==e.code&&x.st=='plan'));
  const earned=total(buckets(ok.map(e=>e.code))),plan=total(buckets(planned.map(e=>e.code)));
  const cur=gradeAvg(e=>e.st!='plan'),fc=gradeAvg(()=>true);
- $('#sum').innerHTML=`<div class="box">נק״ז שהושלמו<b class="big">${earned+reserve()} / 162</b>${reserve()?'כולל '+reserve()+' מילואים':''}</div><div class="box">בתכנון (כולל שהושלם)<b class="big">${plan+reserve()}</b>${plan+reserve()>=162?'<span class="ok2">מספיק לתואר</span>':'חסרים '+(162-plan-reserve())}</div><div class="box">ממוצע נוכחי<b class="big">${cur.w?cur.a.toFixed(2):'-'}</b>על ${cur.w} נק״ז עם ציון</div><div class="box">ממוצע צפוי<b class="big">${fc.w?fc.a.toFixed(2):'-'}</b>כולל ציונים שהזנתם לקורסים מתוכננים</div>`;
+ $('#sum').innerHTML=`<div class="box">נק״ז שהושלמו<b class="big"><bdi dir="ltr">${earned+reserve()} / 162</bdi></b>${reserve()?'כולל '+reserve()+' מילואים':''}</div><div class="box">בתכנון (כולל שהושלם)<b class="big">${plan+reserve()}</b>${plan+reserve()>=162?'<span class="ok2">מספיק לתואר</span>':'חסרים '+(162-plan-reserve())}</div><div class="box">ממוצע נוכחי<b class="big">${cur.w?cur.a.toFixed(2):'-'}</b>על ${cur.w} נק״ז עם ציון</div><div class="box">ממוצע צפוי<b class="big">${fc.w?fc.a.toFixed(2):'-'}</b>כולל ציונים שהזנתם לקורסים מתוכננים</div>`;
  $('#rmsg').innerHTML=reserve()>10?'<span class="warn">סה״כ מעל 10 נק״ז</span>':`סה״כ ${reserve()} מתוך 10`;
  /* semesters */
  $('#sems').innerHTML=Array.from({length:P.n},(_,s)=>{const es=P.c.map((e,i)=>[e,i]).filter(x=>x[0].sem==s),cr=es.reduce((a,[e])=>a+(superseded(e)?0:info(e.code).cr),0),av=gradeAvg(e=>e.sem==s&&e.st!='plan'&&!superseded(e)),av2=gradeAvg(e=>e.sem==s&&e.st=='plan');
@@ -378,7 +378,7 @@ function draw2(){calcNow();save();
  const eng=l=>new Set(l.map(e=>e.code).filter(c=>['15315051','36113321'].includes(c)||info(c).eng)).size;
  r+=row('קורסים באנגלית',eng(ok),eng(planned),2)+'</table>';
  for(const k of [...new Set([P.p1,P.p2])]){const t=trackReq(k),pc=new Set(planned.map(e=>e.code)),chk=c=>`${got.has(c)?'✓':pc.has(c)?'◷':'✗'} ${name(c)}`;
-  r+=`<p><b>${T[k].name}</b><br>ליבה: ${t.core.map(chk).join(', ')}${t.must.length?'<br>חובה: '+t.must.map(chk).join(', '):''}<br>לפחות ${t.min} מתוך: ${t.list.filter(c=>pc.has(c)).map(chk).join(', ')||'-'} (${t.list.filter(c=>pc.has(c)).length}/${t.min})<br>מעבדה (אחת מבין שני המסלולים): ${t.lab.filter(c=>pc.has(c)).map(chk).join(', ')||'-'}</p>`}
+  r+=`<p><b>${T[k].name}</b><br>ליבה: ${t.core.map(chk).join(', ')}${t.must.length?'<br>חובה: '+t.must.map(chk).join(', '):''}<br>לפחות ${t.min} מתוך: ${t.list.filter(c=>pc.has(c)).map(chk).join(', ')||'-'} (<bdi dir="ltr">${t.list.filter(c=>pc.has(c)).length}/${t.min}</bdi>)<br>מעבדה (אחת מבין שני המסלולים): ${t.lab.filter(c=>pc.has(c)).map(chk).join(', ')||'-'}</p>`}
  r+='<p>✓ הושלם · ◷ מתוכנן · ✗ חסר. הדרישות לפי שנתון תשפ״ז. השנתון המחייב אתכם הוא של שנת ההתחלה שלכם; בדקו מולו.</p>';$('#reqs').innerHTML=r;
  /* target */
  let rem=planned.filter(e=>!ok.includes(e)).reduce((a,e)=>a+info(e.code).cr,0);const base=gradeAvg(e=>e.st!='plan');let bs=base.s,bw=base.w;
