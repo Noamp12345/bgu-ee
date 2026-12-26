@@ -421,9 +421,6 @@ function problems(e){const i=info(e.code),out=[];if(e.st!='plan')return out;
  if(bguOn()&&/^153150[345]1$/.test(e.code)&&e.sem>3)out.push('אנגלית אמורה להסתיים עד סוף סמסטר ד׳');
  return out}
 /* a course that is not in the yearbook and is not a general course: an elective from another department, or a graduate one */
-const needsOk=c=>typeof __PR=='undefined'&&/^\d{8}$/.test(c)&&!S[c]&&!c.startsWith('3611')&&!/^153/.test(c)&&!info(c).gen&&typeOf(c)!='gen';
-const OKTXT='דורש אישור ועדת הוראה';
-function markOk(){for(const card of document.querySelectorAll('#sems .cc[data-c],#simb .dcard[data-c]')){if(!needsOk(card.dataset.c)||card.querySelector('.tok'))continue;const m=document.createElement('div');m.className='ttag tok';m.textContent=OKTXT;card.append(m)}}
 /* one record per course: the latest result, or the planned entry if there is none */
 function records(){const m={};bySem(P.c).forEach(e=>{const k=same(e.code),o=m[k];if(!o||e.st!='plan'||o.st=='plan')m[k]=e});return Object.values(m)}
 /* average: a later result (numeric or binary) replaces the earlier one */
@@ -705,13 +702,9 @@ function degreeGroups(){const rec=records(),ok=rec.filter(passed),planned=rec.fi
  const got=new Set(ok.map(e=>e.code)),pc=new Set(planned.map(e=>e.code)),cnt=(l,set)=>l.filter(c=>set.has(c)).length,bd=buckets(ok.map(e=>e.code)),bp=buckets(planned.map(e=>e.code));
  const eng=l=>engCount(l.map(e=>e.code));
  const labs=[...new Set(myTracks().flatMap(k=>trackReq(k).lab))];
- const ask=[...pc].filter(needsOk);const G=[{t:'קורסי חובה',d:cnt(baseReq(),got),p:cnt(baseReq(),pc),n:baseReq().length},
+ const G=[{t:'קורסי חובה',d:cnt(baseReq(),got),p:cnt(baseReq(),pc),n:baseReq().length},
   {t:'קורסי ליבה',d:bd.cores.length,p:bp.cores.length,n:5},
-  {t:'קורסי בחירה ומעבדה',d:bd.elec+P.re,p:bp.elec+P.re,n:29,u:'נק״ז',note:ask.length?OKTXT+': '+ask.map(name).join(', ')+' (קורס ממחלקה אחרת, או קורס תואר שני לתלמידים מצטיינים).':''},
-  {t:'קורס כללי',d:bd.gen+P.rg,p:bp.gen+P.rg,n:6,u:'נק״ז',pill:1},
-  labGroup(got,pc,labs),
-  {t:'פרויקט',d:bd.proj,p:bp.proj,n:7,u:'נק״ז',pill:1},
-  {t:'חובת אנגלית',d:exempt()?2:bd.eng,p:exempt()?2:bp.eng,n:2,u:'נק״ז',pill:1,txt:exempt()?'פטור':'',note:!exempt()&&bguOn()&&!got.has('15315051')&&NOW>3?'את קורסי האנגלית היה צריך לסיים עד סוף סמסטר ד׳. בדקו מול המזכירות.':exempt()?'הפטור לא מוסיף נק״ז לספירה. בדקו מול המזכירות אם צריך להשלים אותם.':''},
+  {t:'קורסי בחירה ומעבדה',d:bd.elec+P.re,p:bp.elec+P.re,n:29,u:'נק״ז',note:!exempt()&&bguOn()&&!got.has('15315051')&&NOW>3?'את קורסי האנגלית היה צריך לסיים עד סוף סמסטר ד׳. בדקו מול המזכירות.':exempt()?'הפטור לא מוסיף נק״ז לספירה. בדקו מול המזכירות אם צריך להשלים אותם.':''},
   {t:'קורסים באנגלית',d:eng(ok),p:eng(planned),n:2,pill:1,note:exempt()?'בפטור: שני קורסי תוכן באנגלית.':'אנגלית מתקדמים ב׳ נספר כאחד מהשניים.'}];
  return G}
 /* planning board: a draft of the coming semesters. nothing reaches the plan before it is approved */
@@ -914,7 +907,7 @@ function draw2(){calcNow();save();
    return `<div class="cc ${superseded(e)?'old':passed(e)?'ok':failed(e)?'fail':''}" data-i="${i}" data-c="${e.code}"><div class="top"><span>${name(e.code)}</span><button class="ck" data-cmenu aria-label="אפשרויות קורס">⋮</button></div><div><span dir="ltr">${code2(e.code)}</span> · ${co.cr} נק״ז</div>
    <div class="ctl"><button data-ged>${gradeText(e)} ✎</button></div>${ed&&ed.i==i?editor(e):''}
    ${superseded(e)?'<div>הוחלף בציון מאוחר יותר, לא נספר</div>':!rec.includes(e)?'<div class="warn">קורס חוזר, בתואר הנק״ז נספרים פעם אחת</div>':failed(e)?'<div class="warn">נכשל</div>':''}${pr.map(p=>`<div class="${p==NOFFER?'soft':'warn'}">⚠ ${p}</div>`).join('')}</div>`}).join('')+(P.sugg||[]).map((g,i)=>g.sem==s&&g.show&&!inPlan(g)?`<div class="cc pend" data-c="${g.code}"><div class="top"><span>${name(g.code)}</span></div><div><span dir="ltr">${code2(g.code)}</span> · ${info(g.code).cr} נק״ז · הצעה, ממתין לאישור</div><div class="ctl"><button class="okb" data-pok="${i}">אשר ✓</button><button data-pno="${i}">✕ לא</button></div></div>`:'').join('')+'</div>'}).join('');
- trackUI();markOk();groupSems();applyTabs();const rb=$('#reo');if(rb)rb.checked=!!P.reo;$('#sems').classList.toggle('reo',!!P.reo);
+ trackUI();groupSems();applyTabs();const rb=$('#reo');if(rb)rb.checked=!!P.reo;$('#sems').classList.toggle('reo',!!P.reo);
  /* blocked */
  let h='';
  for(const e of rec.filter(failed)){const [d]=forward(e.code),k=Object.keys(d),co=Object.keys(S).filter(c=>S[c].c.includes(e.code));
